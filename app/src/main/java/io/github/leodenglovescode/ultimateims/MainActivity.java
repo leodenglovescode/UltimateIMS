@@ -34,7 +34,10 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
     private AppearanceSettings appearance;
     private WorkspaceController workspace;
     private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) { render(); }
+        @Override public void onReceive(Context context, Intent intent) {
+            if (pendingPowerPolicyRead && started && !workspace.busy()) { pendingPowerPolicyRead = false; refresh(); }
+            else render();
+        }
     };
     private FrameworkReader.Snapshot snapshot;
     public static final class LaunchState extends androidx.lifecycle.ViewModel { boolean created; }
@@ -45,6 +48,9 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
     private boolean reading;
     private boolean started;
     private long readGeneration;
+    private long powerPolicyValidAfter;
+    private long snapshotStartedElapsed;
+    private boolean pendingPowerPolicyRead;
     private SubscriptionManager.OnSubscriptionsChangedListener subscriptionListener;
     private CarrierObservation carrierObservation;
     @androidx.annotation.RequiresApi(34)
@@ -56,6 +62,13 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
     }
     private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED.equals(intent.getAction())) {
+                powerPolicyValidAfter = SystemClock.elapsedRealtime(); pendingPowerPolicyRead = workspace.busy();
+                // 电话进程可能稍后才处理省电广播；只补一次只读刷新，不写电源或网络策略。
+                getWindow().getDecorView().postDelayed(() -> {
+                    if (started) { pendingPowerPolicyRead = workspace.busy(); refresh(); }
+                },1000);
+            }
             if (!Objects.equals(appliedLanguage,LanguagePreferences.resolved(MainActivity.this))) recreate(); else refresh();
         }
     };
@@ -173,7 +186,7 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
         page = destination; scroll.scrollTo(0,0); render();
     }
     @Override protected void onStart() {
-        super.onStart(); started = true;
+        super.onStart(); started = true; powerPolicyValidAfter = SystemClock.elapsedRealtime();
         registerReceiver(statusReceiver, new IntentFilter(UltimateApplication.STATUS_CHANGED), Context.RECEIVER_NOT_EXPORTED);
         IntentFilter systemChanges = new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
         systemChanges.addAction(Intent.ACTION_LOCALE_CHANGED);
@@ -215,6 +228,7 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
         reading = true; snapshot = null;
         render();
         reader.execute(() -> {
+            long readStarted = SystemClock.elapsedRealtime();
             FrameworkReader.Snapshot result;
             try { result = new FrameworkReader(this).read(); }
             catch (RuntimeException e) { result = null; android.util.Log.w("UltimateIMS", "Status read failed; values remain unknown"); }
@@ -223,7 +237,7 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
                 reading = false;
                 if (!started || isDestroyed()) return;
                 if (requestedGeneration != readGeneration) { refresh(); return; }
-                snapshot = completed;
+                snapshot = completed; snapshotStartedElapsed = readStarted;
                 if (snapshot != null) {
                     if (snapshot.sims().stream().noneMatch(s -> s.subId() == selectedSub)) selectedSub = snapshot.sims().isEmpty() ? -1 : snapshot.sims().get(0).subId();
                 }
@@ -317,6 +331,19 @@ public final class MainActivity extends androidx.appcompat.app.AppCompatActivity
         appearance.show(body);
         panels.attach(content,selectedSub); panels.about();
         body = content; heading(R.string.privacy_section); text(getString(R.string.privacy),false);
+    }
+    NrPowerNotice.State nrPowerNotice() {
+        Long mask = null;
+        if (snapshot != null) {
+            var sim = snapshot.sims().stream().filter(item -> item.subId() == selectedSub).findFirst().orElse(null);
+            if (sim != null) mask = NrPowerNotice.freshMask(sim.powerMask(),snapshotStartedElapsed,powerPolicyValidAfter,reading);
+        }
+        if (mask == null) {
+            Bundle observed = workspace.snapshot(), sim = workspace.selected(selectedSub);
+            if (observed != null && sim != null && sim.containsKey("mask_POWER"))
+                mask = NrPowerNotice.freshMask(sim.getLong("mask_POWER"),observed.getLong("policyReadStartedElapsed",0),powerPolicyValidAfter,workspace.busy());
+        }
+        return NrPowerNotice.assess(getSystemService(PowerManager.class).isPowerSaveMode(),mask);
     }
     void finishAppearancePicker() { returnToCalling = false; }
     void redrawAppearanceSettings() { if (!isDestroyed()) render(); }

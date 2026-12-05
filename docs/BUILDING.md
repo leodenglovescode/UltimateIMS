@@ -9,6 +9,7 @@
 ```sh
 python3 scripts/check_locales.py
 ./gradlew :core:test :app:assembleDebug :app:lintDebug
+python3 scripts/check_apk_privacy.py app/build/outputs/apk/debug/app-debug.apk
 ```
 
 APK 位于 app/build/outputs/apk/debug/app-debug.apk。这是调试构建，不是生产签名发布包。
@@ -18,3 +19,5 @@ APK 位于 app/build/outputs/apk/debug/app-debug.apk。这是调试构建，不�
 可选配对 JNI 主机测试：先完成依赖构建，再执行 python3 scripts/test_pairing_host.py。主机测试不能代替真实 Android 无线配对流程。
 
 两种界面语言始终随包提供，无动态语言下载。新增翻译需添加资源、扩展 LanguagePolicy/选择器与 locales_config，并运行翻译键和占位符检查。
+
+原生 C/C++ 与汇编编译使用源码/NDK 路径重映射，避免依赖断言字符串携带本机用户名或目录。发布前需检查最终 APK，而不只检查仓库文本；隐私检查器回归可执行 `python3 -m unittest discover -s tests -p test_apk_privacy.py`。`check_apk_privacy.py` 同时检查 UTF-8/UTF-16 路径和 ZIP 完整性，但不代替秘密扫描或签名核验。APK 通过 GitHub Release 分发，构建输出和签名密钥不加入源码历史。

@@ -38,7 +38,7 @@ An independent Android app for managing IMS and connectivity settings per SIM. B
 
 **Get started**
 
-1. Install a build, select a backend, and authorize it. Official [Shizuku](https://shizuku.rikka.app/) is the simplest starting point; private wireless ADB and existing-root modes are also available.
+1. [Download an APK](https://github.com/leodenglovescode/UltimateIMS/releases), install it, select a backend, and authorize it. Official [Shizuku](https://shizuku.rikka.app/) is the simplest starting point; private wireless ADB and existing-root modes are also available.
 2. Select the intended SIM and read its live status.
 3. Review changes before applying. Keep original-value backups for recovery.
 
@@ -73,7 +73,7 @@ No analytics, ads, telemetry, or automatic uploads. Network probes, public-IP qu
 
 **开始使用**
 
-1. 安装构建版本，选择后端并授权。建议先使用官方 [Shizuku](https://shizuku.rikka.app/)；也提供私有无线 ADB 和已有 root 模式。
+1. [下载 APK](https://github.com/leodenglovescode/UltimateIMS/releases) 并安装，选择后端并授权。建议先使用官方 [Shizuku](https://shizuku.rikka.app/)；也提供私有无线 ADB 和已有 root 模式。
 2. 选择目标 SIM，读取实时状态。
 3. 审阅后再应用，保留原值备份以便恢复。
 

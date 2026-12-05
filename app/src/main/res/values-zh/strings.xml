@@ -327,4 +327,12 @@
     <string name="appearance_blur_value">%1$s · %2$d dp</string>
     <string name="appearance_percent_value">%1$d%%</string>
     <string name="appearance_dp_value">%1$d dp</string>
+    <string name="nr_saver_possible">省电模式可能限制 5G</string>
+    <string name="nr_saver_restricted">5G 受到限制 · 省电模式已开启</string>
+    <string name="nr_power_restricted">电源策略限制了 5G</string>
+    <string name="nr_saver_unknown_help">无法读取电源策略。修改 NR 设置前，请先检查省电模式。</string>
+    <string name="nr_power_restricted_help">此 SIM 的电源策略排除了 NR，NR 开关无法覆盖该限制。</string>
+    <string name="battery_saver_settings">省电模式设置</string>
+    <string name="open_system_settings">打开</string>
+    <string name="battery_settings_unavailable">无法打开系统设置。</string>
 </resources>

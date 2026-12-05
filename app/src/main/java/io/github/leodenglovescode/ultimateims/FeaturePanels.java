@@ -248,7 +248,7 @@ final class FeaturePanels {
         persistentVolte();
         section(R.string.radio_controls);
         for (ConfigKey key : ConfigKey.values()) if (radioKey(key) && Build.VERSION.SDK_INT >= key.minApi) {
-            if (key == ConfigKey.NR_AVAILABILITY) { nrSwitch(1,R.string.nr_nsa_toggle); nrSwitch(2,R.string.nr_sa_toggle); }
+            if (key == ConfigKey.NR_AVAILABILITY) { nrPowerNotice(body); nrSwitch(1,R.string.nr_nsa_toggle); nrSwitch(2,R.string.nr_sa_toggle); }
             else toggleRow(body,key);
         }
         section(R.string.radio_display_section);
@@ -326,6 +326,30 @@ final class FeaturePanels {
         toggle.setTooltipText(activity.getString(R.string.live_value,value(current)));
         MaterialUi.divider(parent);
     }
+    private void nrPowerNotice(LinearLayout parent) {
+        NrPowerNotice.State state = activity.nrPowerNotice();
+        if (state == NrPowerNotice.State.NONE) return;
+        int title = switch (state) {
+            case POSSIBLE_BATTERY_SAVER -> R.string.nr_saver_possible;
+            case RESTRICTED_WITH_BATTERY_SAVER -> R.string.nr_saver_restricted;
+            default -> R.string.nr_power_restricted;
+        };
+        var label = MaterialUi.text(activity,str(title),false);
+        label.setTypeface(label.getTypeface(),android.graphics.Typeface.BOLD);
+        label.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        MaterialUi.add(parent,label);
+        MaterialUi.add(parent,MaterialUi.text(activity,str(state == NrPowerNotice.State.POSSIBLE_BATTERY_SAVER
+                ? R.string.nr_saver_unknown_help : R.string.nr_power_restricted_help),false));
+        View shortcut = MaterialUi.row(activity,str(R.string.battery_saver_settings),str(R.string.open_system_settings),this::openBatterySaverSettings);
+        shortcut.setContentDescription(str(R.string.battery_saver_settings)); MaterialUi.add(parent,shortcut);
+    }
+    private void openBatterySaverSettings() {
+        try { activity.startActivity(new Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)); }
+        catch (ActivityNotFoundException | SecurityException e) {
+            try { activity.startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            catch (ActivityNotFoundException | SecurityException unavailable) { Toast.makeText(activity,R.string.battery_settings_unavailable,Toast.LENGTH_LONG).show(); }
+        }
+    }
     private void nrSwitch(int technology, int label) {
         RawValue current = workspace.currentValue(sub,ConfigKey.NR_AVAILABILITY), shown = draft.getOrDefault(ConfigKey.NR_AVAILABILITY,current);
         ConfigurationToggle.State state = ConfigurationToggle.nrState(shown,technology);
@@ -354,6 +378,7 @@ final class FeaturePanels {
             if (keys.isEmpty()) continue; any = true;
             LinearLayout card = MaterialUi.card(groups,null);
             MaterialUi.add(card,MaterialUi.text(activity,str(titles[index]),true));
+            if (category == 3) nrPowerNotice(card);
             for (ConfigKey key : keys) {
                 if (ConfigurationToggle.supported(key)) { toggleRow(card,key); continue; }
                 String live = activity.getString(R.string.live_value,value(workspace.currentValue(sub,key)));

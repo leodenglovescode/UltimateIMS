@@ -24,3 +24,6 @@ private/
 diagnostics/
 captures/
 docs/evidence/
+
+# Python 检查器缓存不进入源码或发布审计。
+__pycache__/

@@ -327,4 +327,12 @@
     <string name="appearance_blur_value">%1$s · %2$d dp</string>
     <string name="appearance_percent_value">%1$d%%</string>
     <string name="appearance_dp_value">%1$d dp</string>
+    <string name="nr_saver_possible">Battery Saver may restrict 5G</string>
+    <string name="nr_saver_restricted">5G restricted · Battery Saver is on</string>
+    <string name="nr_power_restricted">5G restricted by power policy</string>
+    <string name="nr_saver_unknown_help">Power policy is unreadable. Check Battery Saver before changing NR settings.</string>
+    <string name="nr_power_restricted_help">Power policy excludes NR for this SIM. NR switches cannot override it.</string>
+    <string name="battery_saver_settings">Battery Saver settings</string>
+    <string name="open_system_settings">Open</string>
+    <string name="battery_settings_unavailable">System settings are unavailable.</string>
 </resources>

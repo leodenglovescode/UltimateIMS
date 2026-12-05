@@ -201,7 +201,9 @@ public final class PlatformOperations {
     // 权限在认证服务内短时委托；拒绝异常由操作边界捕获，不能据此推断值。
     @android.annotation.SuppressLint("MissingPermission")
     private Bundle snapshot() throws Exception {
-        Bundle result = new Bundle(); ArrayList<Bundle> sims = new ArrayList<>();
+        Bundle result = new Bundle();
+        result.putLong("policyReadStartedElapsed",android.os.SystemClock.elapsedRealtime());
+        ArrayList<Bundle> sims = new ArrayList<>();
         android.util.Log.i("UltimateIMS", "Read permissions: basic=" + (context.checkSelfPermission("android.permission.READ_PHONE_STATE") == android.content.pm.PackageManager.PERMISSION_GRANTED) + ", privileged=" + (context.checkSelfPermission("android.permission.READ_PRIVILEGED_PHONE_STATE") == android.content.pm.PackageManager.PERMISSION_GRANTED) + ", precise=" + (context.checkSelfPermission("android.permission.READ_PRECISE_PHONE_STATE") == android.content.pm.PackageManager.PERMISSION_GRANTED));
         SubscriptionManager manager = context.getSystemService(SubscriptionManager.class);
         List<SubscriptionInfo> active = manager.getActiveSubscriptionInfoList();
